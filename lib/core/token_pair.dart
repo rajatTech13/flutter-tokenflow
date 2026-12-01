@@ -1,4 +1,3 @@
-/// Result of a login or refresh call, independent of any HTTP library.
 class TokenPair {
   const TokenPair({
     required this.access,
@@ -14,9 +13,7 @@ class TokenPair {
 
   final String access;
 
-  /// Lifetime of [access] in seconds.
   final int expiresIn;
 
-  /// Present only when the server rotates refresh tokens.
   final String? refresh;
 }

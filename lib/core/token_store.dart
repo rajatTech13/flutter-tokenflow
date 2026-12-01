@@ -1,7 +1,5 @@
-/// In-memory token storage for the demo.
-/// In production keep the same API but back it with flutter_secure_storage.
+
 class TokenStore {
-  /// [now] can be replaced in tests to control time.
   TokenStore({DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final DateTime Function() _now;
@@ -10,11 +8,8 @@ class TokenStore {
   String? refreshToken;
   DateTime? expiresAt;
 
-  /// Incremented every time the session ends (logout or forced logout).
-  /// Lets in-flight refreshes detect that they are stale.
   int epoch = 0;
 
-  /// How many times the refresh token was replaced (rotation counter).
   int rotations = 0;
 
   bool get hasSession => refreshToken != null;
@@ -35,10 +30,8 @@ class TokenStore {
     }
   }
 
-  /// Demo/test hook: pretend time has passed.
   void forceExpire() => expiresAt = _now().subtract(const Duration(seconds: 1));
 
-  /// Demo/test hook: only the refresh token survived an app restart.
   void dropAccessToken() {
     accessToken = null;
     expiresAt = null;

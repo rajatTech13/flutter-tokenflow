@@ -4,10 +4,8 @@ import 'ui/widgets.dart';
 class LoginView extends StatefulWidget {
   const LoginView({super.key, required this.onSubmit, this.notice});
 
-  /// Returns an error message, or null on success.
   final Future<String?> Function(String user, String pass) onSubmit;
 
-  /// Shown in a red card (e.g. "you were logged out because...").
   final String? notice;
 
   @override

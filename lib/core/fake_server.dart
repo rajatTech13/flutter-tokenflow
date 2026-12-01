@@ -157,9 +157,6 @@ class FakeServer implements HttpClientAdapter {
       });
     }
 
-    // ------------------------------------------------------- protected API
-    // A deliberately slow endpoint: its token check happens late, which lets
-    // tests create a "401 arrives after someone else already refreshed" case.
     if (path.startsWith('/api/slow')) {
       await Future.delayed(const Duration(milliseconds: 200));
     }

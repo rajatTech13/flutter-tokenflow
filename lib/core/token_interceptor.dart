@@ -6,45 +6,20 @@ import 'auth_exceptions.dart';
 import 'token_pair.dart';
 import 'token_store.dart';
 
-/// Performs the actual refresh request. The interceptor knows nothing about
-/// URLs or JSON shapes, so it works with any backend.
-/// Throw a [DioException] on failure: 400/401/403 mean "session is over",
-/// anything else is treated as a temporary problem.
 typedef RefreshCall = Future<TokenPair> Function(String refreshToken);
 
-/// Decides which requests are auth endpoints (login, refresh...) and must
-/// never trigger the refresh logic.
 typedef AuthRequestMatcher = bool Function(RequestOptions options);
 
 bool defaultIsAuthRequest(RequestOptions o) => o.path.startsWith('/auth');
 
 /// What happened when we tried to get a fresh access token.
 enum RefreshOutcome {
-  /// New tokens saved.
   ok,
-
-  /// The server said the session is over. User must sign in again.
   rejected,
-
-  /// Network or server trouble. The session is probably fine, so keep it.
   unavailable,
-
-  /// There is no session (never signed in, or signed out meanwhile).
   notSignedIn,
 }
 
-/// Handles the whole token lifecycle:
-///  1. Proactive expiry check before every request.
-///  2. 401 => refresh and replay the request exactly once.
-///  3. Single-flight refresh (one refresh for any number of waiting requests).
-///  4. A 401 caused by an OLD token skips the refresh when a newer token exists.
-///  5. Transient failures (offline, timeout, 5xx) retry with jittered backoff
-///     and KEEP the session.
-///  6. Auth rejections log the user out and are never retried.
-///  7. Stale refresh results (after logout) are discarded.
-///  8. Cancelled requests drop out without breaking the shared refresh.
-///  9. 403 never triggers a refresh.
-/// 10. Multipart bodies are cloned before a replay (they can be sent once).
 class TokenInterceptor extends Interceptor {
   TokenInterceptor({
     required this.store,
@@ -64,35 +39,27 @@ class TokenInterceptor extends Interceptor {
   final AppLog log;
   final RefreshCall refresh;
 
-  /// Plain Dio without this interceptor, used to replay a failed request.
   final Dio retryDio;
 
   final void Function() onSessionExpired;
   final AuthRequestMatcher isAuthRequest;
 
-  /// Extra attempts after the first failed refresh (network / timeout / 5xx).
   final int maxRefreshRetries;
 
-  /// Base delay for exponential backoff: delay, 2x delay, 4x delay...
   final Duration retryDelay;
 
-  /// Upper bound for one refresh attempt, so a hanging server cannot freeze
-  /// every request that waits on the lock.
   Duration refreshTimeout;
 
-  /// Random spread (0.2 = plus/minus 20%) so many devices do not retry in sync.
   final double jitter;
 
   final Random _random;
 
-  /// true  = single-flight lock (the fix)
-  /// false = every request refreshes on its own (the bug)
+
   bool useLock = true;
 
   static const _sentTokenKey = 'tokenflow.sentToken';
   static const _retriedKey = 'tokenflow.retried';
 
-  /// THE LOCK: non-null while a refresh is in flight.
   Completer<RefreshOutcome>? _refreshCompleter;
 
   DioException _refreshError(RequestOptions o, RefreshOutcome outcome) {
@@ -179,8 +146,6 @@ class TokenInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    // The 401 may belong to a token that was already replaced while this
-    // request was in flight. Then there is nothing to refresh.
     final sent = req.extra[_sentTokenKey];
     final current = store.accessToken;
     if (sent != null &&

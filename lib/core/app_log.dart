@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Tiny in-app log so you can watch the token flow live.
 class AppLog extends ChangeNotifier {
   final List<String> lines = [];
 

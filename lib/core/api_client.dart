@@ -80,8 +80,6 @@ class ApiClient {
     return res.data!;
   }
 
-  /// Signs out locally FIRST (never blocked by the network), then tells the
-  /// server to revoke the refresh token on a best-effort basis.
   Future<void> logout() async {
     final refresh = store.refreshToken;
     store.clear();
@@ -97,7 +95,6 @@ class ApiClient {
     }
   }
 
-  /// Demo helper: only the refresh token survives an app restart.
   void simulateAppRestart() {
     store.dropAccessToken();
     log.add('App restarted: only the refresh token survived');

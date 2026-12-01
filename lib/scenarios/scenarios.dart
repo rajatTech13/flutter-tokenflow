@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'scenario.dart';
 
 final List<Scenario> allScenarios = [
-  // ======================================================== BASICS
   Scenario(
     id: 'valid-token',
     title: 'Valid token',
