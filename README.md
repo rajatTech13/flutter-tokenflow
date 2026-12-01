@@ -2,13 +2,23 @@
 
 > **5 requests. 1 refresh. Zero race conditions.**
 
-[![CI](https://github.com/<your-username>/flutter-tokenflow/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/flutter-tokenflow/actions)
+[![CI](https://github.com/rajatTech13/flutter-tokenflow/actions/workflows/ci.yml/badge.svg)](https://github.com/rajatTech13/flutter-tokenflow/actions)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Production-style **access token expiry and auto-refresh** for Flutter, built with a Dio interceptor and a **single-flight `Completer` lock**. Runs entirely on a built-in fake server, so you can clone it and try it in two minutes.
 
-<!-- Add a GIF or screenshot of the log screen here -->
+## UI preview
+
+*Design previews, not device screenshots.*
+
+| Login | Dashboard | Bug: logged out |
+|:---:|:---:|:---:|
+| <img src="docs/ui-preview/preview-01-login.png" width="220" alt="Login screen"> | <img src="docs/ui-preview/preview-02-dashboard.png" width="220" alt="Dashboard with token countdown"> | <img src="docs/ui-preview/preview-03-bug-logged-out.png" width="220" alt="Logged out after refresh race"> |
+
+| Fix: 1 refresh | Scenario Lab | Scenario details |
+|:---:|:---:|:---:|
+| <img src="docs/ui-preview/preview-04-fix-one-refresh.png" width="220" alt="Parallel requests sharing one refresh"> | <img src="docs/ui-preview/preview-05-scenario-lab.png" width="220" alt="Scenario Lab"> | <img src="docs/ui-preview/preview-06-scenario-details.png" width="220" alt="Scenario checks and log"> |
 
 ## The problem
 
@@ -88,7 +98,6 @@ TokenInterceptor(
 
 - Login screen and account dashboard (profile + balance)
 - Parallel (3 / 5 / 10 / 20) or single request mode
-
 - Dio interceptor architecture with injectable dependencies
 - Safety margin so tokens never expire mid-request
 - Refresh failure clears the session and notifies the UI
@@ -103,8 +112,8 @@ flutter pub get
 flutter run
 ```
 
-Use the buttons in this order: **Login**, **Expire token**, **Fire 5 at once**.
-The log ends with `server refresh calls: 1`.
+Log in with `demo` / `demo123`, tap **Expire token**, then **Hit 5 in parallel**.
+With the lock on, the result shows 5 requests and 1 refresh.
 
 ## Test it
 
@@ -131,7 +140,8 @@ lib/
     ├── fake_server.dart        # in-app backend (HttpClientAdapter)
     └── app_log.dart
 test/
-└── token_interceptor_test.dart
+├── token_interceptor_test.dart
+└── scenarios_test.dart
 ```
 
 ## Trade-offs and what I'd do in production
@@ -145,8 +155,7 @@ test/
 
 ## Author
 
-Built by <Your Name>, Flutter developer with 7 years of experience in mobile apps.
-[LinkedIn](https://www.linkedin.com/in/<your-handle>)
+Built by Rajat Kumar, Flutter developer with 7 years of experience in mobile apps.
 
 ## License
 
